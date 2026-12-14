@@ -46,21 +46,26 @@ npm run preview
 ├── src/
 │   ├── apps/
 │   │   ├── about.ts
-│   │   └── home.ts
+│   │   ├── home.ts
+│   │   └── not-found.ts
 │   ├── main.ts
+│   ├── router.ts
 │   └── styles.css
 ├── tsconfig.json
-└── vite.config.ts
+├── vite.config.ts
+└── vitest.config.ts
 ```
 
 - `index.html`：常驻导航与 `#app` 容器，并加载 `src/main.ts`。
-- `src/main.ts`：注册两个动态导入的 single-spa 应用，按哈希路由调度，并在路由完成后更新导航状态。
-- `src/apps/`：各微应用生命周期模块；每个应用只创建和移除自己的 DOM 子节点。
+- `src/main.ts`：注册三个动态导入的 single-spa 应用（首页、关于、404），按哈希路由调度，并在路由完成后更新导航状态。
+- `src/router.ts`：纯函数路由表（`getRoute` / `getActiveHash`），未知 hash 归为 `not-found`，不依赖 DOM 便于单测。
+- `src/apps/`：各微应用生命周期模块；每个应用只创建和移除自己的 DOM 子节点，`mount` 可重复调用且不泄漏 DOM。
 - `src/styles.css`：共享样式。
 - `vite.config.ts`：使用 Vite 的 `defineConfig` 配置开发服务器。
-- `tsconfig.json`：启用严格类型检查，并检查应用源码和 Vite 配置。
+- `vitest.config.ts`：Vitest 配置（jsdom 环境）。
+- `tsconfig.json`：启用严格类型检查，并检查应用源码和 Vite、Vitest 配置。
 - `.nvmrc`：本地开发默认使用 Node.js 22。
-- `.github/workflows/ci.yml`：在 Node.js 20.19、22.12 和 24 上执行类型检查和生产构建。
+- `.github/workflows/ci.yml`：在 Node.js 20.19、22.12 和 24 上执行类型检查、测试和生产构建。
 
 CI 矩阵覆盖 Vite 声明支持的最低 Node.js 版本，以及较新的 Node.js 主版本。
 
