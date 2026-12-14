@@ -1,10 +1,13 @@
-# Vite + single-spa 最小示例
+# Vite + single-spa TypeScript 最小示例
 
-两个原生 JavaScript 子应用共用一个页面容器，由 single-spa 6 按哈希路由切换。Vite 6 负责开发和构建。整个示例使用一个项目、一次构建，不需要后端。
+两个 TypeScript 微应用共用一个页面容器，由 single-spa 按哈希路由切换。Vite 负责开发和构建；整个示例使用一个项目、一次构建，不需要后端。
+
+## 环境要求
+
+- Node.js 22 或更高版本
+- npm
 
 ## 本地运行
-
-安装 Node.js 22 和 npm，在解压后的项目目录中执行：
 
 ```sh
 npm ci
@@ -17,20 +20,26 @@ npm run dev
 
 1. 在首页 `#/` 连续点击两次「计数 +1」，数字变为 2。
 2. 点击「关于」进入 `#/about`，顶部导航保留，计数器消失。
-3. 返回首页，数字恢复为 0。因为计数变量在每次 `mount` 时重新创建。
+3. 返回首页，数字恢复为 0，因为计数变量在每次 `mount` 时重新创建。
 
-## 文件与生命周期
-
-- `index.html`：常驻导航与 `#app` 容器。
-- `main.js`：调用 `registerApplication` 注册两个动态导入函数，调用 `start()` 启动路由调度。除 `#/about` 外的地址均显示首页。
-- `home.js`、`about.js`：分别导出三个异步生命周期函数。`bootstrap` 在首次挂载前初始化（本例无需操作），`mount` 渲染页面，`unmount` 移除页面节点。
-- `style.css`：共享样式。
-
-## 构建与预览
+## 类型检查与构建
 
 ```sh
+npm run typecheck
 npm run build
 npm run preview
 ```
 
-打开终端显示的预览地址。部署时将 `dist/` 内的文件放到静态网站根目录。哈希路由不需要服务器配置路径回退。
+`npm run build` 会先运行 TypeScript 类型检查，再执行 Vite 生产构建。`npm run preview` 用于本地预览 `dist/` 中的构建产物。
+
+## 文件与生命周期
+
+- `index.html`：常驻导航与 `#app` 容器，并加载 `main.ts`。
+- `main.ts`：注册两个动态导入的 single-spa 应用，按哈希路由调度，并在路由完成后更新导航状态。
+- `home.ts`、`about.ts`：导出 `bootstrap`、`mount`、`unmount` 生命周期。每个应用只创建和移除自己的 DOM 子节点。
+- `tsconfig.json`：启用严格类型检查、浏览器类型及 Vite 模块解析。
+- `style.css`：共享样式。
+
+## 部署
+
+把 `dist/` 中的文件部署到静态网站根目录。示例使用根路径资源地址；若要部署到类似 GitHub Pages 的子路径，需要在 Vite 配置中设置对应的 `base`。哈希路由不需要服务器配置路径回退。
