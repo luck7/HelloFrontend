@@ -32,14 +32,27 @@ npm run preview
 
 `npm run build` 会先运行 TypeScript 类型检查，再执行 Vite 生产构建。`npm run preview` 用于本地预览 `dist/` 中的构建产物。
 
-## 文件与生命周期
+## 项目结构
 
-- `index.html`：常驻导航与 `#app` 容器，并加载 `main.ts`。
-- `main.ts`：注册两个动态导入的 single-spa 应用，按哈希路由调度，并在路由完成后更新导航状态。
-- `home.ts`、`about.ts`：导出 `bootstrap`、`mount`、`unmount` 生命周期。每个应用只创建和移除自己的 DOM 子节点。
+```text
+.
+├── index.html
+├── src/
+│   ├── apps/
+│   │   ├── about.ts
+│   │   └── home.ts
+│   ├── main.ts
+│   └── styles.css
+├── tsconfig.json
+└── vite.config.ts
+```
+
+- `index.html`：常驻导航与 `#app` 容器，并加载 `src/main.ts`。
+- `src/main.ts`：注册两个动态导入的 single-spa 应用，按哈希路由调度，并在路由完成后更新导航状态。
+- `src/apps/`：各微应用生命周期模块；每个应用只创建和移除自己的 DOM 子节点。
+- `src/styles.css`：共享样式。
 - `vite.config.ts`：使用 Vite 的 `defineConfig` 配置开发服务器。
-- `tsconfig.json`：启用严格类型检查、浏览器/Node.js 类型及 Vite 模块解析。
-- `style.css`：共享样式。
+- `tsconfig.json`：启用严格类型检查，并检查应用源码和 Vite 配置。
 
 ## 部署
 

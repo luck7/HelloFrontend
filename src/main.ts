@@ -1,11 +1,11 @@
 import { registerApplication, start } from 'single-spa'
-import './style.css'
+import './styles.css'
 
 const isAbout = (location: Location): boolean =>
   location.hash.split('?')[0].replace(/\/+$/, '') === '#/about'
 
-registerApplication('home', () => import('./home'), (location) => !isAbout(location))
-registerApplication('about', () => import('./about'), isAbout)
+registerApplication('home', () => import('./apps/home'), (location) => !isAbout(location))
+registerApplication('about', () => import('./apps/about'), isAbout)
 
 function highlightNavigation(): void {
   const activeHash = isAbout(window.location) ? '#/about' : '#/'
