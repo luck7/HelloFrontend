@@ -23,16 +23,19 @@ npm run dev
 1. 在首页 `#/` 连续点击两次「计数 +1」，数字变为 2。
 2. 点击「关于」进入 `#/about`，顶部导航保留，计数器消失。
 3. 返回首页，数字恢复为 0，因为计数变量在每次 `mount` 时重新创建。
+4. 访问未知地址（如 `#/unknown`）会显示 404 页面，导航不高亮任何项。
+5. 断开网络后刷新页面，顶部会出现「加载失败」提示与「重试」按钮；恢复网络后点「重试」即可重新加载。
 
-## 类型检查与构建
+## 类型检查、测试与构建
 
 ```sh
 npm run typecheck
+npm run test
 npm run build
 npm run preview
 ```
 
-`npm run build` 会先运行 TypeScript 类型检查，再执行 Vite 生产构建。`npm run preview` 用于本地预览 `dist/` 中的构建产物。
+`npm run test` 用 Vitest + happy-dom 运行单元测试。`npm run build` 会先运行 TypeScript 类型检查，再执行 Vite 生产构建。`npm run preview` 用于本地预览 `dist/` 中的构建产物。
 
 ## 项目结构
 
@@ -46,8 +49,11 @@ npm run preview
 ├── src/
 │   ├── apps/
 │   │   ├── about.ts
+│   │   ├── create-micro-app.ts
 │   │   ├── home.ts
 │   │   └── not-found.ts
+│   ├── app-loader.ts
+│   ├── error-banner.ts
 │   ├── main.ts
 │   ├── router.ts
 │   └── styles.css
@@ -57,12 +63,15 @@ npm run preview
 ```
 
 - `index.html`：常驻导航与 `#app` 容器，并加载 `src/main.ts`。
-- `src/main.ts`：注册三个动态导入的 single-spa 应用（首页、关于、404），按哈希路由调度，并在路由完成后更新导航状态。
+- `src/main.ts`：注册三个动态导入的 single-spa 应用（首页、关于、404），按哈希路由调度，并在路由完成后更新导航状态。加载失败后「重试」会先 `unregisterApplication` 再重新注册——处于 `SKIP_BECAUSE_BROKEN` 的应用仅靠重新导航不会再次加载。
 - `src/router.ts`：纯函数路由表（`getRoute` / `getActiveHash`），未知 hash 归为 `not-found`，不依赖 DOM 便于单测。
-- `src/apps/`：各微应用生命周期模块；每个应用只创建和移除自己的 DOM 子节点，`mount` 可重复调用且不泄漏 DOM。
+- `src/app-loader.ts`：包装动态导入，失败时展示提示并提供重试；成功后清除提示。
+- `src/error-banner.ts`：错误提示条（`role="alert"`），单例复用，重试按钮可清除。
+- `src/apps/create-micro-app.ts`：微应用生命周期公共骨架——查找 `#app`、幂等清理、先渲染校验再插入，供三个应用复用。
+- `src/apps/`：各微应用只提供 `render()`，生命周期由 `create-micro-app` 生成；`mount` 可重复调用且不泄漏 DOM。
 - `src/styles.css`：共享样式。
 - `vite.config.ts`：使用 Vite 的 `defineConfig` 配置开发服务器。
-- `vitest.config.ts`：Vitest 配置（jsdom 环境）。
+- `vitest.config.ts`：Vitest 配置（happy-dom 环境，Node 版本下限低于 jsdom，可覆盖 CI 矩阵中的 Node 20.19）。
 - `tsconfig.json`：启用严格类型检查，并检查应用源码和 Vite、Vitest 配置。
 - `.nvmrc`：本地开发默认使用 Node.js 22。
 - `.github/workflows/ci.yml`：在 Node.js 20.19、22.12 和 24 上执行类型检查、测试和生产构建。

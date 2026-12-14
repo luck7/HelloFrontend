@@ -1,27 +1,14 @@
-let appRoot: HTMLElement | null = null
+import { createMicroApp } from './create-micro-app'
 
-export async function bootstrap(): Promise<void> {}
-
-export async function mount(): Promise<void> {
-  // Idempotent: remove any previous mount first so a repeated mount()
-  // (e.g. single-spa retrying after a failed mount) never leaks DOM nodes.
-  appRoot?.remove()
-  appRoot = null
-
-  const container = document.querySelector<HTMLElement>('#app')
-  if (!container) {
-    throw new Error('The application container #app was not found.')
-  }
-
+function render(): HTMLElement {
   const root = document.createElement('section')
   root.innerHTML = `<small>01　/　HOME</small><h1>你好，微前端！</h1><p>试试计数器，再切换页面，看看数字会发生什么变化。</p><output>0</output><button type="button">计数 +1</button>`
 
-  // Validate the markup before attaching anything to the DOM, so a
-  // failed mount never leaves orphan nodes behind.
+  // 先校验结构，缺元素时直接抛错；容器尚未插入页面。
   const output = root.querySelector<HTMLOutputElement>('output')
   const button = root.querySelector<HTMLButtonElement>('button')
   if (!output || !button) {
-    throw new Error('The home application markup is incomplete.')
+    throw new Error('[home] 应用结构不完整。')
   }
 
   let count = 0
@@ -30,11 +17,7 @@ export async function mount(): Promise<void> {
     output.value = String(count)
   })
 
-  container.append(root)
-  appRoot = root
+  return root
 }
 
-export async function unmount(): Promise<void> {
-  appRoot?.remove()
-  appRoot = null
-}
+export const { bootstrap, mount, unmount } = createMicroApp({ name: 'home', render })

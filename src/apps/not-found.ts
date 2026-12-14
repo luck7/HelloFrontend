@@ -1,33 +1,17 @@
-let appRoot: HTMLElement | null = null
+import { createMicroApp } from './create-micro-app'
 
-export async function bootstrap(): Promise<void> {}
-
-export async function mount(): Promise<void> {
-  // Idempotent: remove any previous mount first so a repeated mount()
-  // (e.g. single-spa retrying after a failed mount) never leaks DOM nodes.
-  appRoot?.remove()
-  appRoot = null
-
-  const container = document.querySelector<HTMLElement>('#app')
-  if (!container) {
-    throw new Error('The application container #app was not found.')
-  }
-
+function render(): HTMLElement {
   const root = document.createElement('section')
   root.innerHTML = `<small>404　/　NOT FOUND</small><h1>页面不存在</h1><p>地址 <code></code> 没有对应的页面。</p><a href="#/">← 返回首页</a>`
 
-  // The hash comes from the URL, so assign it via textContent instead of
-  // interpolating it into innerHTML.
+  // hash 来自 URL，用 textContent 赋值而非拼进 innerHTML，避免注入。
   const code = root.querySelector('code')
-  if (code) {
-    code.textContent = window.location.hash || '#/'
+  if (!code) {
+    throw new Error('[not-found] 应用结构不完整。')
   }
+  code.textContent = window.location.hash || '#/'
 
-  container.append(root)
-  appRoot = root
+  return root
 }
 
-export async function unmount(): Promise<void> {
-  appRoot?.remove()
-  appRoot = null
-}
+export const { bootstrap, mount, unmount } = createMicroApp({ name: 'not-found', render })
