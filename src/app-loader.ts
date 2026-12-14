@@ -15,7 +15,7 @@ export interface LoaderOptions {
 
 function defaultHasMountedContent(): boolean {
   const container = document.getElementById('app')
-  return container !== null && container.hasChildNodes()
+  return container?.hasChildNodes() ?? false
 }
 
 /**

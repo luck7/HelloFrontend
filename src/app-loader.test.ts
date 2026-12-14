@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LifeCycles } from 'single-spa'
-import { createAppLoader, type AppDefinition } from './app-loader'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { type AppDefinition, createAppLoader } from './app-loader'
 
 const lifecycles: LifeCycles = {
   bootstrap: async () => {},
