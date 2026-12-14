@@ -16,7 +16,8 @@
     "single-spa": "^6.0.3"
   },
   "devDependencies": {
-    "vite": "^6.4.6",
-    "typescript": "^5.9.3"
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
   }
 }
