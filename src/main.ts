@@ -1,6 +1,6 @@
 import { registerApplication, start, unregisterApplication } from 'single-spa'
 import './styles.css'
-import { createAppLoader, type AppDefinition } from './app-loader'
+import { type AppDefinition, createAppLoader } from './app-loader'
 import { getActiveHash, getRoute } from './router'
 
 const apps: AppDefinition[] = [
