@@ -90,3 +90,34 @@ button:hover {
 .app-error button:hover {
   background: #6f1f1f;
 }
+
+/* 无脚本时的兜底提示 */
+.noscript {
+  margin: 16px 0 0;
+  padding: 16px 20px;
+  border: 1px solid #f0c6c6;
+  border-radius: 16px;
+  background: #fdf1f1;
+  color: #8a2b2b;
+}
+
+/* 键盘用户聚焦 #app 时给出可见焦点环（tabindex="-1" 不显示漏斗） */
+#app:focus-visible {
+  outline: 3px solid #5443d7;
+  outline-offset: 4px;
+}
+
+/*
+ * 尊重系统的减少动画偏好。
+ * 这里的 !important 是刻意为之：该规则要压过任何组件的动画声明才有效，
+ * 属于 Biome noImportantStyles 的合理例外，故就地豁免。
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

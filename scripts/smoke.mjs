@@ -69,6 +69,13 @@ try {
   const index = await fetchText('/')
   check(index.ok, `GET / 返回 ${index.status}`)
   check(index.text.includes('id="app"'), 'index.html 缺少 #app 容器')
+
+  // 1b. 无障碍与降级兜底不能在生产构建里丢失。
+  check(index.text.includes('<noscript>'), 'index.html 缺少 <noscript> 兜底提示')
+  check(index.text.includes('aria-label="主导航"'), '导航缺少 aria-label')
+  check(index.text.includes('aria-busy'), '#app 缺少 aria-busy 初始状态')
+  check(/<html lang="[^"]+"/.test(index.text), '<html> 缺少 lang 属性')
+  check(index.text.includes('name="description"'), '缺少 meta description')
   const entryMatch = index.text.match(/<script[^>]+src="(\/assets\/[^"]+\.js)"/)
   check(entryMatch !== null, 'index.html 没有引用入口 chunk')
 
@@ -108,6 +115,14 @@ try {
       const result = await fetchText(chunk)
       check(result.ok, `入口 chunk 引用的分包 ${chunk} 返回 ${result.status}`)
     }
+  }
+
+  // 3b. public/ 下的静态文件必须被原样拷贝到 dist/。
+  const faviconPath = index.text.match(/href="([^"]*favicon\.svg)"/)?.[1]
+  check(faviconPath !== undefined, 'index.html 未引用站点图标')
+  if (faviconPath) {
+    const favicon = await fetchText(faviconPath)
+    check(favicon.ok, `站点图标 ${faviconPath} 返回 ${favicon.status}（public/ 未被拷贝到 dist/？）`)
   }
 
   // 4. 样式必须真的产出，且包含错误提示条与导航高亮规则。

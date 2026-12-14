@@ -9,6 +9,12 @@ export interface AppDefinition {
 export interface LoaderOptions {
   /** 应用加载失败、且「重试」被点击后调用。 */
   onRetry: (app: AppDefinition) => void
+  /**
+   * 加载失败时（展示提示之前）调用。
+   * 用于解除 aria-busy 之类的状态：失败时 single-spa 可能不触发
+   * routing-event，若不在此处重置，界面会永远停在「加载中」。
+   */
+  onFailure?: (app: AppDefinition, error: unknown) => void
   /** 用于判断是否该清除错误提示；默认检查 #app 是否有内容。 */
   hasMountedContent?: () => boolean
 }
@@ -25,7 +31,11 @@ function defaultHasMountedContent(): boolean {
  * 页面静默留空，用户看不到任何原因。这里在失败时展示错误提示，
  * 并提供重试入口；成功时清除残留提示。
  */
-export function createAppLoader({ onRetry, hasMountedContent = defaultHasMountedContent }: LoaderOptions) {
+export function createAppLoader({
+  onRetry,
+  onFailure,
+  hasMountedContent = defaultHasMountedContent,
+}: LoaderOptions) {
   return function loadApp(app: AppDefinition): Promise<LifeCycles> {
     return app.load().then(
       (module) => {
@@ -35,6 +45,7 @@ export function createAppLoader({ onRetry, hasMountedContent = defaultHasMounted
         return module
       },
       (error: unknown) => {
+        onFailure?.(app, error)
         showAppError(app.name, error, () => onRetry(app))
         throw error
       },

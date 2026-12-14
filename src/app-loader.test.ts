@@ -47,6 +47,29 @@ describe('createAppLoader', () => {
     expect(onRetry).toHaveBeenCalledWith(definition)
   })
 
+  it('calls onFailure before showing the banner, so callers can reset aria-busy', async () => {
+    const order: string[] = []
+    const loader = createAppLoader({
+      onRetry: vi.fn(),
+      onFailure: (_app, error) => order.push(`failure:${(error as Error).message}`),
+      hasMountedContent: () => false,
+    })
+
+    await expect(loader(app(() => Promise.reject(new Error('down'))))).rejects.toThrow('down')
+
+    expect(order).toEqual(['failure:down'])
+    // 提示条仍在，onFailure 不取代错误展示。
+    expect(document.getElementById('app-error-banner')?.textContent).toContain('down')
+  })
+
+  it('does not call onFailure on success', async () => {
+    const onFailure = vi.fn()
+    const loader = createAppLoader({ onRetry: vi.fn(), onFailure, hasMountedContent: () => true })
+
+    await loader(app(() => Promise.resolve(lifecycles)))
+    expect(onFailure).not.toHaveBeenCalled()
+  })
+
   it('clears a stale banner once an app loads successfully', async () => {
     const loader = createAppLoader({ onRetry: vi.fn(), hasMountedContent: () => true })
 
