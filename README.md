@@ -4,8 +4,10 @@
 
 ## 环境要求
 
-- Node.js 22 或更高版本
-- npm
+- Node.js `^20.19.0` 或 `>=22.12.0`（即 Node 20.19.0 及以上的 20.x，或 22.12.0 及以上）
+- npm（建议使用对应 Node.js 版本自带的 npm）
+
+项目通过 `package.json` 的 `engines` 声明运行时范围；`.nvmrc` 指定本地开发建议使用的 Node.js 主版本。
 
 ## 本地运行
 
@@ -36,6 +38,10 @@ npm run preview
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── .nvmrc
 ├── index.html
 ├── src/
 │   ├── apps/
@@ -53,6 +59,10 @@ npm run preview
 - `src/styles.css`：共享样式。
 - `vite.config.ts`：使用 Vite 的 `defineConfig` 配置开发服务器。
 - `tsconfig.json`：启用严格类型检查，并检查应用源码和 Vite 配置。
+- `.nvmrc`：本地开发默认使用 Node.js 22。
+- `.github/workflows/ci.yml`：在 Node.js 20.19、22.12 和 24 上执行类型检查和生产构建。
+
+CI 矩阵覆盖 Vite 声明支持的最低 Node.js 版本，以及较新的 Node.js 主版本。
 
 ## 部署
 
