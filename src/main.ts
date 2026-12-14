@@ -1,17 +1,28 @@
 import { registerApplication, start } from 'single-spa'
 import './styles.css'
+import { getActiveHash, getRoute } from './router'
 
-const isAbout = (location: Location): boolean =>
-  location.hash.split('?')[0].replace(/\/+$/, '') === '#/about'
-
-registerApplication('home', () => import('./apps/home'), (location) => !isAbout(location))
-registerApplication('about', () => import('./apps/about'), isAbout)
+registerApplication(
+  'home',
+  () => import('./apps/home'),
+  (location) => getRoute(location.hash) === 'home',
+)
+registerApplication(
+  'about',
+  () => import('./apps/about'),
+  (location) => getRoute(location.hash) === 'about',
+)
+registerApplication(
+  'not-found',
+  () => import('./apps/not-found'),
+  (location) => getRoute(location.hash) === 'not-found',
+)
 
 function highlightNavigation(): void {
-  const activeHash = isAbout(window.location) ? '#/about' : '#/'
+  const activeHash = getActiveHash(getRoute(window.location.hash))
 
   for (const link of document.querySelectorAll<HTMLAnchorElement>('nav a')) {
-    const isActive = link.hash === activeHash
+    const isActive = activeHash !== null && link.hash === activeHash
     link.classList.toggle('active', isActive)
 
     if (isActive) {
